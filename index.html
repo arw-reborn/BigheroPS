@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BIGHERO PS — Neon Control</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0B1030">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BigHero PS">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32x32.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap">
+<style>
+:root{
+  --bg:#070B1F; --bg2:#0D1433; --card:#111A3E; --line:#223166; --ink:#E8EEFF; --ink2:#9AA8D8; --mute:#5E6B9C;
+  --cyan:#22D3EE; --pink:#F472B6; --violet:#A78BFA; --ok:#34D399; --warn:#FBBF24; --bad:#F87171; --loss:#FB923C;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font-family:'Segoe UI',system-ui,Roboto,sans-serif;overflow-x:hidden}
+body{padding-bottom:74px;background:radial-gradient(900px 500px at 10% -10%,#1b1f6b55,transparent),radial-gradient(700px 400px at 100% 0,#7c1d6f40,transparent),var(--bg)}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+input,select{font:inherit;color:var(--ink);background:#0A1030;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;outline:none}
+input:focus{border-color:var(--cyan);box-shadow:0 0 0 2px #22d3ee33}
+.top{position:sticky;top:0;z-index:20;background:#070B1Fee;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:10px 14px}
+.top .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.logo{font-weight:900;letter-spacing:2px;font-size:18px;color:var(--cyan);text-shadow:0 0 10px #22d3ee99}
+.logo b{color:var(--pink);text-shadow:0 0 10px #f472b699}
+.pill{font-size:11px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);color:var(--ink2);white-space:nowrap}
+.pill.on{color:var(--ok);border-color:#34d39966}.pill.off{color:var(--bad);border-color:#f8717166}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:9px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:7px 10px}
+.stat small{display:block;font-size:10px;color:var(--mute);letter-spacing:1px}
+.stat b{font-size:15px;color:var(--ink)}
+.sholat{margin-top:8px;font-size:12px;color:var(--ink2);display:flex;gap:10px;overflow-x:auto;white-space:nowrap}
+.sholat span.n{color:var(--warn);font-weight:700}
+main{padding:12px 12px 0;max-width:1100px;margin:auto}
+.page{display:none}.page.on{display:block}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(5,1fr)}}
+.ps{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:10px;text-align:left;min-height:122px;display:flex;flex-direction:column;gap:3px;transition:.2s}
+.ps.REGULAR{border-color:#22d3ee55}.ps.VIP{border-color:#f472b66a}
+.ps.run{box-shadow:0 0 16px #34d39955;border-color:var(--ok)}
+.ps.warn{box-shadow:0 0 16px #fbbf2477;border-color:var(--warn);animation:bl 1s infinite}
+.ps.lossm{box-shadow:0 0 16px #fb923c66;border-color:var(--loss)}
+.ps.hot{outline:2px solid var(--bad)}
+@keyframes bl{50%{opacity:.62}}
+.ps .no{font-weight:900;font-size:17px;letter-spacing:1px}
+.ps .grp{font-size:10px;letter-spacing:1px;color:var(--mute)}
+.ps .tm{font-family:'Consolas','Courier New',monospace;font-size:24px;font-weight:700;margin-top:2px}
+.ps .st{font-size:11px;color:var(--ink2)}
+.ps .tp{font-size:11px;color:var(--mute);margin-top:auto;display:flex;justify-content:space-between;gap:6px}
+.ps .dot{position:absolute;right:10px;top:12px;width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.ps .dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.tabs{display:flex;gap:8px;margin-bottom:10px}
+.tab{flex:1;padding:10px;border-radius:12px;background:var(--card);border:1px solid var(--line);color:var(--ink2);font-weight:700;letter-spacing:1px}
+.tab.on{color:#fff;background:linear-gradient(135deg,#6d28d9,#db2777);border-color:transparent}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;background:#070B1Ff2;border-top:1px solid var(--line);backdrop-filter:blur(8px);padding-bottom:env(safe-area-inset-bottom)}
+.nav button{flex:1;background:none;padding:9px 4px 8px;color:var(--mute);font-size:11px;letter-spacing:1px;font-weight:700}
+.nav button i{display:block;font-style:normal;font-size:19px;margin-bottom:1px}
+.nav button.on{color:var(--cyan);text-shadow:0 0 8px #22d3ee88}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.card h3{font-size:13px;letter-spacing:1.5px;color:var(--ink2);margin-bottom:8px}
+.rec{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #1a2554}
+.rec:last-child{border-bottom:0}
+.rec .nm{font-weight:700}.rec .sub{font-size:12px;color:var(--ink2)}
+.btn{padding:9px 14px;border-radius:10px;font-weight:700;background:#1c2760;color:var(--ink)}
+.btn.p{background:linear-gradient(135deg,#0891b2,#2563eb)}.btn.ok{background:#047857}.btn.bad{background:#b91c1c}.btn.warn{background:#b45309}.btn.pk{background:linear-gradient(135deg,#9333ea,#db2777)}
+.btn.sm{padding:6px 10px;font-size:12px}.btn:disabled{opacity:.4;cursor:not-allowed}
+.badge{font-size:10px;padding:2px 7px;border-radius:99px;font-weight:800;letter-spacing:1px}
+.badge.REGULAR{background:#0e7490;color:#cffafe}.badge.VIP{background:#be185d;color:#fce7f3}
+.empty{text-align:center;color:var(--mute);padding:22px 8px;font-size:13px}
+.ov{position:fixed;inset:0;z-index:50;background:#02040Ccc;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex}
+.sheet{width:100%;max-width:560px;max-height:92vh;overflow-y:auto;background:var(--bg2);border:1px solid var(--line);border-radius:20px 20px 0 0;padding:16px 14px 24px}
+@media(min-width:700px){.ov{align-items:center}.sheet{border-radius:20px}}
+.sheet h2{font-size:17px;letter-spacing:1px;margin-bottom:4px}
+.sheet .x{float:right;background:#1c2760;border-radius:10px;padding:5px 11px}
+.sec{margin-top:14px}.sec>small{display:block;font-size:11px;letter-spacing:1.5px;color:var(--mute);margin-bottom:6px}
+.pkg{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pkg button{background:#16205a;border:1px solid var(--line);border-radius:12px;padding:8px 4px;line-height:1.25}
+.pkg button b{display:block;font-size:14px}.pkg button span{font-size:11px;color:var(--ink2)}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.strip{background:linear-gradient(135deg,#1e1b4b,#3b0764);border:1px solid #6d28d9;border-radius:14px;padding:12px;margin-bottom:10px}
+.bar{height:10px;background:#0A1030;border-radius:99px;overflow:hidden;margin:7px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--ok));border-radius:99px}
+.kv{display:flex;justify-content:space-between;font-size:13px;padding:3px 0;color:var(--ink2)}.kv b{color:var(--ink)}
+.items{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:700px){.items{grid-template-columns:repeat(4,1fr)}}
+.it{background:#16205a;border:1px solid var(--line);border-radius:12px;padding:9px;text-align:left}
+.it.mn{border-color:#22d3ee55}.it.mk{border-color:#fbbf2466}.it.out{opacity:.45}
+.it b{display:block;font-size:14px}.it span{font-size:12px;color:var(--ink2)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:90;background:#0b1236;border:1px solid var(--cyan);border-radius:12px;padding:10px 16px;font-size:13px;max-width:90vw;display:none;box-shadow:0 0 16px #22d3ee55}
+.toast.bad{border-color:var(--bad)}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:6px 4px;text-align:left;border-bottom:1px solid #1a2554}th{color:var(--mute);font-size:11px;letter-spacing:1px}
+.lbl{font-size:12px;color:var(--ink2);margin:8px 0 4px}
+.fix{position:fixed;right:14px;bottom:86px;z-index:25}
+.fab{width:54px;height:54px;border-radius:50%;font-size:26px;background:linear-gradient(135deg,#9333ea,#db2777);box-shadow:0 0 18px #db277799}
+
+/* ═══ GALAXY CONTROL THEME (sama dengan tema HTML lama) ═══ */
+:root{--bg:#0A0A1A;--bg2:#0A0A24;--card:#0F0F2E;--line:#1E1E4A;--ink:#E8EEFF;--ink2:#C4CAFF;--mute:#6f78b0;
+ --nebula:#7C3AED;--nebula2:#9D4EDD;--cyan:#06B6D4;--pink:#F472B6;--violet:#818CF8;--ok:#34D399;--warn:#FBBF24;--bad:#FF4466;--loss:#FB923C;--solar:#FBBF24}
+html,body{font-family:'Rajdhani',sans-serif}
+body{background:#0A0A1A;padding-bottom:20px;position:relative}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:
+ radial-gradient(1px 1px at 10% 15%,rgba(130,130,255,.9),transparent),radial-gradient(1px 1px at 25% 60%,rgba(255,255,255,.8),transparent),
+ radial-gradient(1px 1px at 40% 30%,rgba(200,180,255,.8),transparent),radial-gradient(1px 1px at 55% 80%,rgba(130,200,255,.9),transparent),
+ radial-gradient(1px 1px at 70% 20%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 85% 55%,rgba(150,150,255,.8),transparent),
+ radial-gradient(1px 1px at 15% 85%,rgba(255,255,255,.7),transparent),radial-gradient(1px 1px at 90% 40%,rgba(200,200,255,.8),transparent),
+ radial-gradient(2px 2px at 33% 45%,rgba(120,100,255,.7),transparent),radial-gradient(2px 2px at 67% 70%,rgba(100,200,255,.7),transparent)}
+main,.top,.tabsbar{position:relative;z-index:1}
+.top{background:rgba(5,5,16,.97);border-bottom:1px solid rgba(124,58,237,.4);padding:7px 14px 5px}
+.brand{display:flex;align-items:center;gap:8px}
+.rlogo{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#1a1a4a,#050510);border:2px solid var(--nebula2);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',sans-serif;font-size:10px;font-weight:900;color:var(--nebula2);animation:lp 2.5s ease-in-out infinite}
+@keyframes lp{0%,100%{box-shadow:0 0 12px rgba(157,78,221,.4)}50%{box-shadow:0 0 24px rgba(157,78,221,.8),0 0 40px rgba(157,78,221,.3)}}
+.b1{font-family:'Orbitron',sans-serif;font-size:13px;font-weight:900;color:var(--nebula2);letter-spacing:1px;line-height:1.1}
+.b2{font-size:9px;color:var(--violet);letter-spacing:3px}
+.pill{background:rgba(15,15,46,.8);border:1px solid var(--line);font-weight:700;letter-spacing:1px;font-family:'Share Tech Mono',monospace}
+.pill.on{color:var(--ok)}.pill.off{color:var(--pink)}
+.clock{font-family:'Share Tech Mono',monospace;font-size:13px;color:#fff;background:rgba(15,15,46,.8);border:1px solid var(--line);border-radius:6px;padding:4px 9px;letter-spacing:1px}
+.stats{display:flex;gap:6px;margin-top:6px;overflow-x:auto}
+.stat{flex:1 0 auto;min-width:74px;text-align:center;border-radius:8px;background:rgba(15,15,46,.9);padding:4px 10px}
+.stat small{font-size:8px;color:var(--ink2);letter-spacing:1px}
+.stat b{font-family:'Orbitron',sans-serif;font-size:13px;display:block;margin-top:1px}
+#stRp{color:var(--ok)}#stTrx{color:var(--solar)}#stAct{color:var(--cyan)}
+.sholat{font-family:'Share Tech Mono',monospace;font-size:11px;margin-top:5px}
+.tabsbar{background:rgba(5,5,16,.97);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:100}
+.nav{position:static;display:flex;background:transparent;border:0;padding:0 8px;backdrop-filter:none}
+.nav button{padding:8px 4px;font-family:'Rajdhani',sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;color:var(--ink2);border-bottom:2px solid transparent}
+.nav button i{display:inline;font-size:14px;margin-right:4px}
+.nav button.on{color:var(--nebula2);border-bottom-color:var(--nebula2);text-shadow:none}
+main{padding:4px 4px 0;max-width:1100px}
+.grid{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(5,1fr);gap:4px;height:calc(100dvh - 190px);min-height:520px}
+@media(min-width:480px){.grid{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}}
+@media(min-width:700px){.grid{grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(2,1fr)}}
+.ps-card[data-ps="1"]{--c:#FF00FF;--g:rgba(255,0,255,.5)}.ps-card[data-ps="2"]{--c:#00FFFF;--g:rgba(0,255,255,.5)}
+.ps-card[data-ps="3"]{--c:#FF3366;--g:rgba(255,51,102,.5)}.ps-card[data-ps="4"]{--c:#4488FF;--g:rgba(68,136,255,.5)}
+.ps-card[data-ps="5"]{--c:#CC44FF;--g:rgba(204,68,255,.5)}.ps-card[data-ps="6"]{--c:#00FFAA;--g:rgba(0,255,170,.5)}
+.ps-card[data-ps="7"]{--c:#FF8800;--g:rgba(255,136,0,.5)}.ps-card[data-ps="8"]{--c:#44FF44;--g:rgba(68,255,68,.5)}
+.ps-card[data-ps="9"]{--c:#FFDD00;--g:rgba(255,221,0,.5)}.ps-card[data-ps="10"]{--c:#00FF88;--g:rgba(0,255,136,.5)}
+.ps.ps-card{background:linear-gradient(160deg,#0D0D28,#070718);border:2px solid var(--c,#1E1E4A);border-radius:10px;padding:0;min-height:0;overflow:hidden;gap:0;
+ box-shadow:0 0 8px var(--g,transparent),0 0 22px var(--g,transparent),inset 0 0 12px rgba(0,0,0,.7);animation:cg 3s ease-in-out infinite;display:flex;flex-direction:column;justify-content:flex-start}
+@keyframes cg{0%,100%{box-shadow:0 0 6px var(--g,transparent),0 0 16px var(--g,transparent),inset 0 0 12px rgba(0,0,0,.7)}50%{box-shadow:0 0 14px var(--g,transparent),0 0 32px var(--g,transparent),0 0 55px var(--g,transparent),inset 0 0 12px rgba(0,0,0,.7)}}
+.ps.ps-card:active{transform:scale(.95)}
+.ps.ps-card.warn{animation:cw .65s ease-in-out infinite alternate;border-color:#FF3250;opacity:1}
+@keyframes cw{from{box-shadow:0 0 10px rgba(255,50,80,.5),0 0 28px rgba(255,50,80,.3)}to{box-shadow:0 0 22px rgba(255,50,80,.9),0 0 55px rgba(255,50,80,.6)}}
+.ps.ps-card.run{border-color:var(--c)}
+.ps.ps-card.hot{outline:2px solid #FF3250}
+.ps-hd{background:rgba(0,0,0,.55);padding:3px 6px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;width:100%}
+.ps-num{font-family:'Orbitron',sans-serif;font-size:10px;font-weight:700;color:var(--c);text-shadow:0 0 8px var(--g)}
+.ps-bd{font-size:8px;font-weight:700;letter-spacing:1px;padding:2px 5px;border-radius:10px;background:rgba(0,0,0,.4);color:#667}
+.ps-bd.on{color:var(--ok)}.ps-bd.warn{color:#FF4466}.ps-bd.loss{color:var(--solar)}.ps-bd.detect{color:var(--cyan)}
+.ps-bd.nt{color:#FF4466;animation:bw .6s ease-in-out infinite alternate}
+@keyframes bw{from{color:#FF4466}to{color:#fff;text-shadow:0 0 10px #fff}}
+.ps-gl{height:1px;width:100%;background:linear-gradient(90deg,transparent,var(--c) 40%,var(--c) 60%,transparent);opacity:.6;flex-shrink:0}
+.ps-tm{font-family:'Share Tech Mono',monospace;font-size:22px;font-weight:700;letter-spacing:2px;color:#2a2a44;flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0}
+.ps-tm.on{color:var(--ok);text-shadow:0 0 10px rgba(52,211,153,.7)}.ps-tm.warn{color:#FF4466;text-shadow:0 0 12px rgba(255,68,102,.9)}
+.ps-tm.loss{color:var(--solar);text-shadow:0 0 10px rgba(251,191,36,.7)}.ps-tm.detect{color:var(--cyan)}
+.ps-ft{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--mute);padding:1px 6px 4px;display:flex;justify-content:space-between;gap:4px;width:100%;flex-shrink:0}
+.ps-ft b{color:var(--c);font-weight:400;opacity:.7}
+.card,.strip,.stat,.rec{border-color:var(--line)}
+.card{background:rgba(15,15,46,.9)}
+.card h3,.sec>small{font-family:'Rajdhani',sans-serif;font-weight:700;letter-spacing:2px}
+.tab{font-family:'Rajdhani',sans-serif;background:rgba(15,15,46,.9)}.tab.on{background:linear-gradient(135deg,#6d28d9,#9D4EDD)}
+.sheet{background:#0A0A24;border-top:2px solid var(--nebula);border-left:0;border-right:0}
+.sheet h2{font-family:'Orbitron',sans-serif;color:var(--nebula2);font-size:16px}
+.btn{font-family:'Rajdhani',sans-serif;letter-spacing:.5px;background:#0A0A30;color:var(--violet);border:1px solid rgba(129,140,248,.25)}
+.btn.p{background:#001A3D;color:var(--cyan);border-color:rgba(6,182,212,.3)}.btn.ok{background:#003D10;color:var(--ok);border-color:rgba(52,211,153,.3)}
+.btn.bad{background:#3D0010;color:var(--pink);border-color:rgba(244,114,182,.3)}.btn.warn{background:#3D2000;color:var(--solar);border-color:rgba(251,191,36,.3)}
+.btn.pk{background:#3D003D;color:var(--pink);border-color:rgba(244,114,182,.3)}
+.pkg button{background:#0A2200;border-color:rgba(52,211,153,.25);color:#00FF88;font-family:'Rajdhani',sans-serif}
+.pkg button span{color:#00FF88;opacity:.8}
+.badge.REGULAR{background:#0e3a5c;color:#7dd3fc}.badge.VIP{background:#4a0e4e;color:#f0abfc}
+.toast{font-family:'Rajdhani',sans-serif;font-weight:700}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="row">
+    <div class="brand"><div class="rlogo">BH</div><div><div class="b1">BIGHERO PS</div><div class="b2">GALAXY CONTROL</div></div></div>
+    <div style="display:flex;gap:6px;align-items:center">
+      <span class="clock" id="clk">--:--</span><span class="pill" id="pcSync">PC: —</span>
+      <span class="pill off" id="conn">OFFLINE</span>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="stat"><small>PENDAPATAN</small><b id="stRp">Rp0</b></div>
+    <div class="stat"><small>TRANSAKSI</small><b id="stTrx">0</b></div>
+    <div class="stat"><small>PS MAIN</small><b id="stAct">0/10</b></div>
+  </div>
+  <div class="sholat" id="sholatBar"></div>
+</header>
+<div class="tabsbar"><nav class="nav">
+  <button class="on" data-p="mon"><i>🎮</i>MONITOR</button>
+  <button data-p="wkt"><i>⏳</i>WAKTU</button>
+  <button data-p="war"><i>🍜</i>WARUNG</button>
+  <button data-p="rek"><i>📊</i>REKAP</button>
+</nav></div>
+
+<main>
+  <!-- MONITOR -->
+  <section class="page on" id="p-mon">
+    <div class="card" style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+      <div><b>ANTI CURANG</b><div class="sub" style="font-size:12px;color:var(--ink2)">PS nyala tanpa timer → dimatikan otomatis oleh PC</div></div>
+      <button class="btn" id="acBtn">—</button>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- WAKTU (Save Time + Booking) -->
+  <section class="page" id="p-wkt">
+    <div class="tabs"><button class="tab on" id="tabSt">💾 SAVE TIME</button><button class="tab" id="tabBk">📅 BOOKING</button></div>
+    <div id="wktBody"></div>
+  </section>
+
+  <!-- WARUNG -->
+  <section class="page" id="p-war"></section>
+
+  <!-- REKAP -->
+  <section class="page" id="p-rek"></section>
+</main>
+
+<div class="fix" id="fabWrap" style="display:none"><button class="fab" id="fab">＋</button></div>
+
+
+
+<div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+setTimeout(function(){if(!window.__started){var b=document.createElement("div");b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:999;background:#7f1d1d;color:#fff;padding:8px 12px;font-size:12px";b.textContent="Script tidak jalan: gstatic.com (Firebase) tidak termuat / browser terlalu lama. Cek internet atau update browser.";document.body.appendChild(b)}},5000);
+window.addEventListener("error",function(e){var b=document.getElementById("errBox");if(!b){b=document.createElement("div");b.id="errBox";b.style.cssText="position:fixed;top:0;left:0;right:0;z-index:999;background:#7f1d1d;color:#fff;padding:8px 12px;font-size:12px";document.body.appendChild(b)}b.textContent="Error: "+(e.message||"gagal memuat Firebase (cek internet)")});
+</script>
+<script>setInterval(function(){var d=new Date(),e=document.getElementById("clk");if(e)e.textContent=("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)+":"+("0"+d.getSeconds()).slice(-2)},1000);</script>
+<script type="module">
+window.__started=true;
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, runTransaction, setDoc, getDocs, addDoc, query, orderBy, limit } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+const FB_CONFIG = {
+  apiKey: "AIzaSyBX4KhTXH5ZIGNL5cJYATd8-WkauZuL6GI",
+  authDomain: "bigherops.firebaseapp.com",
+  projectId: "bigherops",
+  storageBucket: "bigherops.firebasestorage.app",
+  messagingSenderId: "94931633757",
+  appId: "1:94931633757:web:1f11e4d65100332759efb4",
+  measurementId: "G-TS1T7C93QE"
+};
+const PS_COUNT = 10, REGULAR_MAX = 5, DAR_MENIT = 6, DAR_JEDA_MS = 2 * 60 * 1e3, WILAYAH = "1505";
+const HARGA_REG = { 1e3: 600, 2e3: 1800, 3e3: 3e3, 3500: 3600, 4e3: 4200, 5e3: 4800, 6e3: 6e3, 7e3: 7200, 8e3: 8400, 9e3: 9600, 1e4: 10800 };
+const HARGA_VIP = { 3e3: 1800, 5e3: 3600, 7e3: 4800, 8e3: 5400, 9e3: 6e3, 1e4: 7200, 14e3: 10800 };
+const MSG_TEMPLATES = [
+  ["JAM SHOLAT", "MOHON MAAF JANGAN BERISIK DULU!! LAGI WAKTU SHOLAT!!"],
+  ["PARKIR", "KENDARAAN TOLONG PARKIR MIRING, JANGAN DI DEPAN PINTU"],
+  ["PINTU", "TOLONG TUTUP PINTU RAPAT, SEDANG JAM SHOLAT/PENGAJIAN"],
+  ["STIK", "BANTING STIK PS DENDA 50RB, JAGA FASILITAS BERSAMA"]
+];
+const WARUNG_DEFAULT = [{ "id": "mk01", "nama": "Indomie", "harga": 6e3, "kategori": "Makanan", "stok": 0, "terjual": 0, "variant": [] }, { "id": "mk02", "nama": "Indomie Telur", "harga": 8e3, "kategori": "Makanan", "stok": 0, "terjual": 0, "variant": [] }, { "id": "mk03", "nama": "Nasi Telur", "harga": 6e3, "kategori": "Makanan", "stok": 0, "terjual": 0, "variant": [] }, { "id": "mk04", "nama": "Pecel Lele", "harga": 1e4, "kategori": "Makanan", "stok": 0, "terjual": 0, "variant": [] }, { "id": "mk05", "nama": "Nasi Ayam", "harga": 11e3, "kategori": "Makanan", "stok": 0, "terjual": 0, "variant": [] }, { "id": "mk06", "nama": "Spagheti", "harga": 6e3, "kategori": "Makanan", "stok": 0, "terjual": 0, "variant": [] }, { "id": "mk07", "nama": "Nasi", "harga": 3e3, "kategori": "Makanan", "stok": 0, "terjual": 0, "variant": [] }, { "id": "mk08", "nama": "Mie Ramen", "harga": 1e4, "kategori": "Makanan", "stok": 0, "terjual": 0, "variant": [] }, { "id": "mn01", "nama": "Jasjus", "harga": 2e3, "kategori": "Minuman", "stok": 0, "terjual": 0, "variant": ["Anggur", "Strawberry", "Mangga", "Sirsak", "Leci", "Jeruk", "Jeruk Tipis", "Jeruk Peras"] }, { "id": "mn02", "nama": "Teh Sisri", "harga": 2e3, "kategori": "Minuman", "stok": 0, "terjual": 0, "variant": ["Gula Batu", "Teh Melati", "Teh Leci"] }, { "id": "mn03", "nama": "Good Day", "harga": 3e3, "kategori": "Minuman", "stok": 0, "terjual": 0, "variant": ["Merah", "Biru", "Coklat", "Putih"] }, { "id": "mn04", "nama": "Good Day+", "harga": 3500, "kategori": "Minuman", "stok": 0, "terjual": 0, "variant": ["Cappucino White", "Coklat"] }, { "id": "mn05", "nama": "Kopi Kapal Api", "harga": 3e3, "kategori": "Minuman", "stok": 0, "terjual": 0, "variant": [] }, { "id": "mn06", "nama": "Jahe", "harga": 3e3, "kategori": "Minuman", "stok": 0, "terjual": 0, "variant": [] }, { "id": "mn07", "nama": "Kental Manis", "harga": 3e3, "kategori": "Minuman", "stok": 0, "terjual": 0, "variant": ["Coklat", "Vanila"] }, { "id": "mn08", "nama": "Teh", "harga": 2500, "kategori": "Minuman", "stok": 0, "terjual": 0, "variant": [] }];
+const HARI = ["Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu", "Minggu"];
+const BULAN = ["", "Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+const app = initializeApp(FB_CONFIG);
+let db;
+try {
+  db = initializeFirestore(app, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+} catch (e) {
+  db = getFirestore(app);
+}
+const BILL = () => doc(db, "billing_state", "current");
+const CAT = () => doc(db, "warung_state", "catalog");
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const rp = (n) => "Rp" + Math.round(+n || 0).toLocaleString("id-ID");
+const grpOf = (n) => n <= REGULAR_MAX ? "REGULAR" : "VIP";
+const tblOf = (n) => n <= REGULAR_MAX ? HARGA_REG : HARGA_VIP;
+const p2 = (n) => String(n).padStart(2, "0");
+const hms = (s) => {
+  s = Math.max(0, Math.floor(s));
+  return p2(Math.floor(s / 3600)) + ":" + p2(Math.floor(s % 3600 / 60)) + ":" + p2(s % 60);
+};
+const durTxt = (s) => {
+  const m = Math.round(s / 60), h = Math.floor(m / 60), mm = m % 60;
+  return (h ? h + " jam" : "") + (h && mm ? " " : "") + (mm || !h ? mm + " mnt" : "");
+};
+const nowIso = () => {
+  const d = /* @__PURE__ */ new Date(), o = d.getTimezoneOffset() * 6e4;
+  return new Date(d - o).toISOString().slice(0, -1);
+};
+const stamp = () => nowIso().replace(/[-:T]/g, "").slice(0, 14).replace(/^(\d{8})(\d{6})$/, "$1_$2");
+const tglStr = (d) => `${HARI[(d.getDay() + 6) % 7]}, ${d.getDate()} ${BULAN[d.getMonth() + 1]} ${d.getFullYear()}`;
+const jamStr = (d) => p2(d.getHours()) + ":" + p2(d.getMinutes());
+let toastT;
+function toast(msg, bad) {
+  const t = $("#toast");
+  t.textContent = msg;
+  t.className = "toast" + (bad ? " bad" : "");
+  t.style.display = "block";
+  clearTimeout(toastT);
+  toastT = setTimeout(() => t.style.display = "none", 2600);
+}
+function beep() {
+  try {
+    const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
+    o.connect(g);
+    g.connect(c.destination);
+    o.frequency.value = 880;
+    g.gain.value = 0.15;
+    o.start();
+    o.stop(c.currentTime + 0.25);
+  } catch (e) {
+  }
+}
+function calcTime(group, nominal) {
+  const tbl = group === "REGULAR" ? HARGA_REG : HARGA_VIP;
+  const items = Object.entries(tbl).map(([p, s]) => [+p, s / 60]);
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  let u = 0;
+  items.forEach(([p]) => u = gcd(u, p));
+  const N = Math.floor(nominal / u);
+  if (N <= 0) return [0, 0];
+  const dp = new Array(N + 1).fill(0);
+  for (let c = 1; c <= N; c++) {
+    dp[c] = dp[c - 1];
+    for (const [p, m] of items) {
+      const k = p / u;
+      if (k <= c && dp[c - k] + m > dp[c]) dp[c] = dp[c - k] + m;
+    }
+  }
+  let used = 0;
+  for (let c = 0; c <= N; c++) if (dp[c] === dp[N]) {
+    used = c;
+    break;
+  }
+  return [dp[N] * 60, used * u];
+}
+function expirySt(iso) {
+  const d = new Date(iso.replace(/Z$/, "")), wd = (d.getDay() + 6) % 7;
+  const e = new Date(d);
+  e.setDate(d.getDate() + (wd === 6 ? 3 : 6 - wd));
+  e.setHours(23, 59, 59, 0);
+  return e;
+}
+const S = { bill: {}, sav: [], bok: [], cat: null, connected: false, lastSnap: 0, tab: "mon", wtab: "st", cart: [], target: 0, hist: {} };
+const U = (n) => (S.bill.ps || {})[n] || {};
+function remOf(u, now = Date.now()) {
+  if (u.running && !u.loss_mode) return u.end_epoch_ms ? Math.max(0, (u.end_epoch_ms - now) / 1e3) : u.seconds_left || 0;
+  return 0;
+}
+function lossSecs(u, now = Date.now()) {
+  return u.loss_start_epoch_ms ? Math.max(0, (now - u.loss_start_epoch_ms) / 1e3) : u.seconds_left || 0;
+}
+let subs = [], hideT = null;
+function subscribe() {
+  if (subs.length) return;
+  subs.push(onSnapshot(
+    BILL(),
+    (s) => {
+      S.bill = s.exists() ? s.data() : {};
+      S.connected = true;
+      S.lastSnap = Date.now();
+      onBill();
+    },
+    () => {
+      S.connected = false;
+      renderTop();
+    }
+  ));
+  subs.push(onSnapshot(collection(db, "savetime"), (s) => {
+    S.sav = s.docs.map((d) => ({ ...d.data(), _id: d.id })).sort((a, b) => (b.saved_at || "").localeCompare(a.saved_at || ""));
+    if (S.tab === "wkt") renderWkt();
+  }));
+  subs.push(onSnapshot(collection(db, "booking"), (s) => {
+    S.bok = s.docs.map((d) => ({ ...d.data(), _id: d.id })).sort((a, b) => (b.created_at || "").localeCompare(a.created_at || ""));
+    if (S.tab === "wkt") renderWkt();
+  }));
+  subs.push(onSnapshot(CAT(), (s) => {
+    S.cat = s.exists() ? s.data().items || [] : [];
+    if (S.tab === "war") renderWar();
+    if (S.tab === "rek") renderRek();
+  }));
+}
+function unsubscribe() {
+  subs.forEach((f) => f());
+  subs = [];
+  S.connected = false;
+}
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    hideT = setTimeout(unsubscribe, 6e4);
+  } else {
+    clearTimeout(hideT);
+    subscribe();
+  }
+});
+function freshUnit(cu) {
+  var _a, _b, _c, _d;
+  return {
+    seconds_left: cu.seconds_left || 0,
+    running: !!cu.running,
+    loss_mode: !!cu.loss_mode,
+    total_added: cu.total_added || 0,
+    total_pendapatan: cu.total_pendapatan || 0,
+    transactions: cu.transactions || 0,
+    warned_5min: !!cu.warned_5min,
+    warned_4min: !!cu.warned_4min,
+    warned_3min: !!cu.warned_3min,
+    warned_2min: !!cu.warned_2min,
+    detected: (_a = cu.detected) != null ? _a : true,
+    end_epoch_ms: (_b = cu.end_epoch_ms) != null ? _b : null,
+    loss_start_epoch_ms: (_c = cu.loss_start_epoch_ms) != null ? _c : null,
+    no_timer_deadline_ms: (_d = cu.no_timer_deadline_ms) != null ? _d : null,
+    t: Date.now(),
+    by: "hp",
+    rev: (cu.rev || 0) + 1
+  };
+}
+function grant(u, secs, now) {
+  let sec;
+  if (u.running && u.loss_mode) {
+    const played = Math.floor(lossSecs(u, now));
+    sec = Math.max(60, secs - played);
+  } else sec = (u.running ? Math.round(remOf(u, now)) : 0) + secs;
+  Object.assign(u, {
+    seconds_left: sec,
+    running: true,
+    loss_mode: false,
+    loss_start_epoch_ms: null,
+    end_epoch_ms: now + sec * 1e3,
+    warned_5min: false,
+    warned_4min: false,
+    warned_3min: false,
+    warned_2min: false,
+    no_timer_deadline_ms: null,
+    total_added: (u.total_added || 0) + secs
+  });
+}
+function resetU(u) {
+  Object.assign(u, {
+    seconds_left: 0,
+    running: false,
+    loss_mode: false,
+    total_added: 0,
+    end_epoch_ms: null,
+    loss_start_epoch_ms: null,
+    warned_5min: false,
+    warned_4min: false,
+    warned_3min: false,
+    warned_2min: false,
+    no_timer_deadline_ms: null
+  });
+}
+async function txUnit(n, fn) {
+  const ref = BILL();
+  let out;
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    const cloud = snap.exists() ? snap.data() : {};
+    const u = freshUnit((cloud.ps || {})[n] || {});
+    const now = Date.now();
+    const r = await fn(u, { cloud, now, tx }) || {};
+    if (r.rev) {
+      u.total_pendapatan += r.rev;
+      u.transactions += 1;
+    }
+    const upd = { saved_at: nowIso(), source: "mobile", ps: { [n]: u } };
+    if (r.rev) {
+      upd.total_pendapatan = (cloud.total_pendapatan || 0) + r.rev;
+      upd.total_transaksi = (cloud.total_transaksi || 0) + 1;
+    }
+    if (r.root) Object.assign(upd, r.root);
+    tx.set(ref, upd, { merge: true });
+    out = r;
+  });
+  return out;
+}
+async function act(label, fn) {
+  try {
+    await fn();
+    toast("\u2705 " + label);
+  } catch (e) {
+    console.error(e);
+    toast("\u274C " + (e.message || "Gagal, cek koneksi"), true);
+  }
+}
+const addPaket = (n, price) => act(`PS ${p2(n)} +${rp(price)}`, () => txUnit(n, (u, c) => {
+  const s = tblOf(n)[price];
+  if (!s) throw new Error("Harga tidak ada");
+  grant(u, s, c.now);
+  return { rev: price };
+}));
+const addCustom = (n, mnt, nominal) => act(`PS ${p2(n)} +${mnt} mnt`, () => txUnit(n, (u, c) => {
+  grant(u, mnt * 60, c.now);
+  return { rev: nominal || 0 };
+}));
+const doDarurat = (n) => act(`PS ${p2(n)} +${DAR_MENIT} menit (darurat)`, () => txUnit(n, (u, c) => {
+  const last = (c.cloud.dar_ms || {})[n] || 0, w = Math.ceil((last + DAR_JEDA_MS - c.now) / 1e3);
+  if (w > 0) throw new Error(`5 MENIT baru dipakai. Tunggu ${Math.floor(w / 60)}:${p2(w % 60)}`);
+  grant(u, DAR_MENIT * 60, c.now);
+  return { root: { dar_ms: { [n]: c.now } } };
+}));
+const toggleLoss = (n) => act(`PS ${p2(n)} LOSS`, () => txUnit(n, (u, c) => {
+  if (!u.loss_mode) Object.assign(u, { loss_mode: true, running: true, seconds_left: 0, loss_start_epoch_ms: c.now, end_epoch_ms: null, no_timer_deadline_ms: null });
+  else {
+    const pl = Math.floor(lossSecs(u, c.now));
+    Object.assign(u, { loss_mode: false, running: false, seconds_left: pl, loss_start_epoch_ms: null, end_epoch_ms: null });
+  }
+}));
+const doReset = (n) => act(`PS ${p2(n)} direset`, () => txUnit(n, (u) => {
+  resetU(u);
+}));
+const doOff = (n) => act(`PS ${p2(n)} dimatikan`, () => txUnit(n, (u, c) => {
+  resetU(u);
+  return { root: { off_request: { ...c.cloud.off_request || {}, [n]: c.now } } };
+}));
+const doRestart = (n) => act(`PS ${p2(n)} restart dikirim (timer tetap)`, () => txUnit(n, (u, c) => ({ root: { restart_request: { ...c.cloud.restart_request || {}, [n]: c.now } } })).then(() => {
+}));
+const doAdzan = (n) => act(`Adzan ke PS ${p2(n)}`, () => txUnit(n, (u, c) => ({ root: { adzan_request: { ...c.cloud.adzan_request || {}, [n]: c.now } } })));
+const doPesan = (n, msg) => act(`Pesan ke PS ${p2(n)}`, () => txUnit(n, (u, c) => ({ root: { pesan_request: [...c.cloud.pesan_request || [], { ps: n, msg, ts: nowIso() }] } })));
+const setAC = (v) => act("Anti Curang " + (v ? "ON" : "OFF"), () => runTransaction(db, async (tx) => {
+  tx.set(BILL(), { anti_curang: v, saved_at: nowIso(), source: "mobile" }, { merge: true });
+}));
+const doOffAll = () => act("Semua PS dimatikan", () => runTransaction(db, async (tx) => {
+  const s = await tx.get(BILL()), c = s.exists() ? s.data() : {}, now = Date.now(), ps = {}, off = { ...c.off_request || {} };
+  for (let n = 1; n <= PS_COUNT; n++) {
+    const u = freshUnit((c.ps || {})[n] || {});
+    resetU(u);
+    ps[n] = u;
+    off[n] = now;
+  }
+  tx.set(BILL(), { ps, off_request: off, saved_at: nowIso(), source: "mobile" }, { merge: true });
+}));
+const saveTime = (n, nama) => act(`Save Time ${nama}`, async () => {
+  const now = /* @__PURE__ */ new Date(), id = `ps${p2(n)}_${stamp()}_${nama.replace(/\s+/g, "_")}`, ref = doc(db, "savetime", id);
+  await txUnit(n, (u, c) => {
+    const rem = remOf(u, c.now);
+    const hours = Math.floor(rem / 3600);
+    if (!(u.running && !u.loss_mode) || hours < 1) throw new Error("Sisa waktu < 1 jam, tidak bisa disimpan");
+    const ex = expirySt(nowIso());
+    c.tx.set(ref, { nama, ps_num: n, group: grpOf(n), secs: hours * 3600, jam: hours, saved_at: nowIso(), tgl_str: tglStr(now), jam_str: jamStr(now), berlaku_sd: tglStr(ex) });
+    resetU(u);
+  });
+});
+async function lanjut(kind, rec, dst) {
+  const isBk = kind === "bk", col = isBk ? "booking" : "savetime", hcol = isBk ? "booking_history" : "savetime_history";
+  const ref = doc(db, col, rec._id), href = doc(db, hcol, "hist_" + rec._id);
+  await act(`${rec.nama} \u2192 PS ${p2(dst)}`, () => txUnit(dst, async (u, c) => {
+    const ex = await c.tx.get(ref);
+    if (!ex.exists()) throw new Error("Sudah dilanjutkan / dihapus di perangkat lain");
+    const secs = +rec.secs, harga = isBk ? +rec.harga || calcTime(rec.group, +rec.nominal || 0)[1] : 0;
+    grant(u, secs, c.now);
+    const h = { ...ex.data(), status: "dilanjutkan", lanjut_ke_ps: dst, harga };
+    if (isBk) h.done_at = nowIso();
+    else h.lanjut_at = nowIso();
+    c.tx.set(href, h);
+    c.tx.delete(ref);
+    return isBk ? { rev: harga } : {};
+  }));
+  S.hist = {};
+}
+async function hapusBooking(rec) {
+  await act("Booking dihapus", () => runTransaction(db, async (tx) => {
+    const ref = doc(db, "booking", rec._id), ex = await tx.get(ref);
+    if (!ex.exists()) throw new Error("Sudah tidak ada");
+    tx.set(doc(db, "booking_history", "hist_" + rec._id), { ...ex.data(), status: "dihapus", done_at: nowIso() });
+    tx.delete(ref);
+  }));
+  S.hist = {};
+}
+async function hapusSave(rec) {
+  await act("Save time dihapus", () => runTransaction(db, async (tx) => {
+    const ref = doc(db, "savetime", rec._id), ex = await tx.get(ref);
+    if (!ex.exists()) throw new Error("Sudah tidak ada");
+    tx.set(doc(db, "savetime_history", "hist_" + rec._id), { ...ex.data(), status: "dihapus", lanjut_ke_ps: 0, lanjut_at: nowIso() });
+    tx.delete(ref);
+  }));
+  S.hist = {};
+}
+const addBooking = (nama, group, nominal) => act(`Booking ${nama}`, async () => {
+  const [secs, used] = calcTime(group, nominal);
+  if (secs <= 0) throw new Error("Nominal terlalu kecil");
+  const now = /* @__PURE__ */ new Date(), id = `bk_${stamp()}_${nama.replace(/\s+/g, "_").slice(0, 20)}`;
+  await setDoc(doc(db, "booking", id), { nama, group, jam: +(secs / 3600).toFixed(4), secs, harga: used, nominal, created_at: nowIso(), tgl_str: tglStr(now), jam_str: jamStr(now) });
+});
+async function loadHist(kind, force) {
+  const c = S.hist[kind];
+  if (c && !force && Date.now() - c.t < 3e5) return c.rows;
+  const [col, fld, n] = kind === "bk" ? ["booking_history", "done_at", 100] : ["savetime_history", "lanjut_at", 100];
+  const s = await getDocs(query(collection(db, col), orderBy(fld, "desc"), limit(n)));
+  const rows = s.docs.map((d) => ({ ...d.data(), _id: d.id }));
+  S.hist[kind] = { t: Date.now(), rows };
+  return rows;
+}
+const catItems = () => S.cat && S.cat.length ? S.cat : null;
+async function catTx(fn) {
+  await runTransaction(db, async (tx) => {
+    const s = await tx.get(CAT());
+    let items = s.exists() ? s.data().items || [] : [];
+    if (!items.length) items = JSON.parse(JSON.stringify(WARUNG_DEFAULT));
+    const r = fn(items);
+    tx.set(CAT(), { items: r || items, updated_at: nowIso() });
+  });
+}
+async function checkout() {
+  if (!S.cart.length) return;
+  const lines = [...S.cart], tgt = S.target;
+  let total = 0, label = [];
+  await act("Pesanan tercatat", async () => {
+    await catTx((items) => {
+      for (const l of lines) {
+        const it = items.find((x) => x.id === l.id);
+        if (!it) throw new Error(l.nama + " tidak ada");
+        if ((+it.stok || 0) < l.qty) throw new Error(`Stok ${it.nama} kurang (sisa ${it.stok || 0})`);
+        it.stok -= l.qty;
+        it.terjual = (+it.terjual || 0) + l.qty;
+        it.omzet = (+it.omzet || 0) + l.qty * l.harga;
+        it.hpp = (+it.hpp || 0) + l.qty * (+it.modal || 0);
+        total += l.qty * l.harga;
+        label.push(`${l.nama}${l.variant ? " " + l.variant : ""} x${l.qty}`);
+      }
+    });
+    const w = nowIso();
+    await Promise.all(lines.map((l) => addDoc(collection(db, "warung_transactions"), { item_id: l.id, nama: l.nama, harga: l.harga, variant: l.variant || "", qty: l.qty, ps_num: tgt, waktu: w })));
+    S.cart = [];
+  });
+  renderWar();
+}
+let jadwal = null;
+async function loadSholat() {
+  const key = "bh_sholat_" + (/* @__PURE__ */ new Date()).toISOString().slice(0, 10);
+  try {
+    const c = localStorage.getItem(key);
+    if (c) {
+      jadwal = JSON.parse(c);
+      return;
+    }
+  } catch (e) {
+  }
+  try {
+    const d = /* @__PURE__ */ new Date(), r = await fetch(`https://api.myquran.com/v2/sholat/jadwal/${WILAYAH}/${d.getFullYear()}/${p2(d.getMonth() + 1)}/${p2(d.getDate())}`);
+    const j = (await r.json()).data.jadwal;
+    jadwal = { Subuh: j.subuh.slice(0, 5), Dzuhur: j.dzuhur.slice(0, 5), Ashar: j.ashar.slice(0, 5), Maghrib: j.maghrib.slice(0, 5), Isya: j.isya.slice(0, 5) };
+    try {
+      localStorage.setItem(key, JSON.stringify(jadwal));
+    } catch (e) {
+    }
+  } catch (e) {
+    jadwal = null;
+  }
+}
+function renderSholat() {
+  const el = $("#sholatBar");
+  if (!jadwal) {
+    el.innerHTML = "";
+    return;
+  }
+  const now = /* @__PURE__ */ new Date(), cur = now.getHours() * 60 + now.getMinutes();
+  let next = null;
+  const list = Object.entries(jadwal).map(([k, v]) => {
+    const [h, m] = v.split(":").map(Number);
+    return [k, v, h * 60 + m];
+  });
+  for (const x of list) if (x[2] > cur) {
+    next = x;
+    break;
+  }
+  el.innerHTML = list.map(([k, v]) => next && next[0] === k ? `<span class="n">\u{1F54C} ${k} ${v} (${next[2] - cur} mnt lagi)</span>` : `<span>${k} ${v}</span>`).join("");
+}
+let finished = /* @__PURE__ */ new Set();
+function onBill() {
+  renderTop();
+  if (S.tab === "mon") renderGrid();
+  if (S.tab === "rek") renderRek();
+}
+function renderTop() {
+  var _a, _b;
+  const ps = S.bill.ps || {};
+  let act2 = 0, rev = 0, trx = 0;
+  for (let n = 1; n <= PS_COUNT; n++) {
+    const u = ps[n] || {};
+    if (u.running) act2++;
+    rev += u.total_pendapatan || 0;
+    trx += u.transactions || 0;
+  }
+  $("#stRp").textContent = rp((_a = S.bill.total_pendapatan) != null ? _a : rev);
+  $("#stTrx").textContent = (_b = S.bill.total_transaksi) != null ? _b : trx;
+  $("#stAct").textContent = `${act2}/${PS_COUNT}`;
+  const c = $("#conn");
+  c.textContent = S.connected ? "ONLINE" : "OFFLINE";
+  c.className = "pill " + (S.connected ? "on" : "off");
+  const t = [S.bill.saved_at, S.bill.temps_at].filter(Boolean).sort().pop();
+  $("#pcSync").textContent = t ? "PC: " + t.slice(11, 16) : "PC: \u2014";
+  const ac = $("#acBtn");
+  const on = S.bill.anti_curang !== false;
+  ac.textContent = on ? "ON" : "OFF";
+  ac.className = "btn " + (on ? "ok" : "bad");
+}
+function tempOf(n) {
+  const t = (S.bill.temps || {})[n], at = S.bill.temps_at;
+  if (!t) return null;
+  if (at && Date.now() - new Date(at).getTime() > 6e5) return null;
+  return t;
+}
+function renderGrid() {
+  var _a, _b;
+  const now = Date.now();
+  let h = "";
+  for (let n = 1; n <= PS_COUNT; n++) {
+    const u = U(n), g = grpOf(n), tp = tempOf(n);
+    let cls = g, tm = "--:--:--", st = u.detected === false ? "OFFLINE" : "STANDBY";
+    if (u.running && u.loss_mode) {
+      cls += " lossm";
+      tm = hms(lossSecs(u, now));
+      st = "LOSS \u2022 tagih manual";
+    } else if (u.running) {
+      const r = remOf(u, now);
+      tm = hms(r);
+      st = r <= 0 ? "WAKTU HABIS" : "MAIN";
+      cls += r <= 300 ? " warn" : " run";
+    } else if (u.no_timer_deadline_ms && u.detected !== false) {
+      const r = (u.no_timer_deadline_ms - now) / 1e3;
+      st = r > 0 ? "\u26A0 ANTI CURANG " + hms(r) : "\u26A0 ANTI CURANG";
+    }
+    const cpu = tp ? Math.max(tp.cpu || 0, tp.rsx || 0) : 0;
+    if (cpu >= 80) cls += " hot";
+    const bd = u.running && u.loss_mode ? ["loss", "LOSS"] : u.running ? [remOf(u, now) <= 300 ? "warn" : "on", remOf(u, now) <= 0 ? "HABIS" : "MAIN"] : (u.no_timer_deadline_ms && u.detected !== false ? ["nt", "NO TIMER"] : (u.detected === false ? ["", "OFFLINE"] : ["detect", "STANDBY"]));
+    const tcls = u.running && u.loss_mode ? "loss" : u.running ? (remOf(u, now) <= 300 ? "warn" : "on") : (u.detected !== false && u.no_timer_deadline_ms ? "warn" : "");
+    h += `<button class="ps ps-card ${cls}" data-n="${n}" data-ps="${n}"><div class="ps-hd"><span class="ps-num">PS ${p2(n)}</span><span class="ps-bd ${bd[0]}">${bd[1]}</span></div><div class="ps-gl"></div><div class="ps-tm ${tcls}">${tm}</div>
+      <div class="ps-ft"><span>${g}${tp ? " 🌡" + (tp.cpu ?? "-") + "°" : ""}</span><b>${esc(tp?.game && tp.game !== "N/A" ? String(tp.game).slice(0, 12) : st.startsWith("⚠") ? st.slice(2, 22) : "")}</b></div></button>`;
+    if (u.running && !u.loss_mode && remOf(u, now) <= 0 && !finished.has(n + ":" + u.end_epoch_ms)) {
+      finished.add(n + ":" + u.end_epoch_ms);
+      toast(`\u23F0 PS ${p2(n)} waktu habis`);
+      beep();
+    }
+  }
+  $("#grid").innerHTML = h;
+  if (sheetN) updateSheetInfo();
+}
+let sheetN = 0;
+const ov = $("#ov"), sheet = $("#sheet");
+const closeSheet = () => {
+  ov.classList.remove("on");
+  sheetN = 0;
+};
+ov.addEventListener("click", (e) => {
+  if (e.target === ov) closeSheet();
+});
+function openModal(html) {
+  sheet.innerHTML = html;
+  ov.classList.add("on");
+  sheet.scrollTop = 0;
+}
+function ask(title, msg) {
+  return new Promise((res) => {
+    const prev = sheetN;
+    openModal(`<h2>${esc(title)}</h2><p style="margin:10px 0 16px;color:var(--ink2);white-space:pre-line">${esc(msg)}</p><div class="two"><button class="btn" id="aN">Batal</button><button class="btn p" id="aY">Ya</button></div>`);
+    sheetN = 0;
+    $("#aN").onclick = () => {
+      closeSheet();
+      res(false);
+    };
+    $("#aY").onclick = () => {
+      closeSheet();
+      res(true);
+    };
+  });
+}
+function openSheet(n) {
+  sheetN = n;
+  const g = grpOf(n), tb = tblOf(n);
+  const paket = Object.entries(tb).map(([p, s]) => `<button data-pk="${p}"><b>${rp(p)}</b><span>${durTxt(s)}</span></button>`).join("");
+  openModal(`<button class="x" id="shX">\u2715</button><h2>PS ${p2(n)} <span class="badge ${g}">${g}</span></h2><div id="shInfo" class="sub" style="color:var(--ink2);font-size:13px"></div>
+  <div class="sec"><small>TAMBAH PAKET</small><div class="pkg">${paket}</div></div>
+  <div class="sec"><small>WAKTU MANUAL (menit + nominal)</small><div class="two"><input id="mMnt" type="number" inputmode="numeric" placeholder="Menit"><input id="mNom" type="number" inputmode="numeric" placeholder="Nominal Rp (opsional)"></div><button class="btn p" id="mGo" style="width:100%;margin-top:8px">TAMBAH</button></div>
+  <div class="sec"><small>AKSI</small><div class="acts">
+    <button class="btn warn" id="bDar">\u26A1 5 MENIT</button><button class="btn" id="bLoss">LOSS</button><button class="btn ok" id="bSave">\u{1F4BE} SAVE</button>
+    <button class="btn" id="bPesan">\u{1F4AC} PESAN</button><button class="btn" id="bAdzan">\u{1F54C} ADZAN</button><button class="btn" id="bRst">\u{1F501} RESTART</button>
+    <button class="btn bad" id="bOff">\u23FB OFF</button><button class="btn bad" id="bReset">\u21BA RESET</button></div></div>`);
+  $("#shX").onclick = closeSheet;
+  sheet.querySelectorAll("[data-pk]").forEach((b) => b.onclick = async () => {
+    const p = +b.dataset.pk;
+    if (await ask("Tambah waktu", `PS ${p2(n)} +${rp(p)} = ${durTxt(tb[p])}?`)) addPaket(n, p);
+  });
+  $("#mGo").onclick = async () => {
+    const m = +$("#mMnt").value, nom = +$("#mNom").value || 0;
+    if (m <= 0) return toast("Isi menit", true);
+    if (await ask("Waktu manual", `PS ${p2(n)} +${m} menit${nom ? " (" + rp(nom) + ")" : " (tanpa nominal)"}?`)) {
+      addCustom(n, m, nom);
+    }
+  };
+  $("#bDar").onclick = async () => {
+    await doDarurat(n);
+  };
+  $("#bLoss").onclick = async () => {
+    const u = U(n);
+    if (await ask(u.loss_mode ? "Selesai LOSS" : "Mulai LOSS", u.loss_mode ? `Hentikan LOSS PS ${p2(n)}? (tagih manual)` : `Mulai mode LOSS PS ${p2(n)}?`)) toggleLoss(n);
+  };
+  $("#bSave").onclick = () => {
+    const u = U(n);
+    if (!(u.running && !u.loss_mode) || remOf(u) < 3600) return toast("Sisa waktu < 1 jam, tidak bisa Save Time", true);
+    openModal(`<h2>\u{1F4BE} SAVE TIME \u2014 PS ${p2(n)}</h2><p style="color:var(--ink2);margin:8px 0">Disimpan: <b>${Math.floor(remOf(u) / 3600)} JAM</b> (${g}). Timer PS dihentikan, sisa &lt; 1 jam hangus.</p><input id="svNm" placeholder="Nama pelanggan"><div class="two" style="margin-top:12px"><button class="btn" id="svC">Batal</button><button class="btn ok" id="svY">SIMPAN</button></div>`);
+    $("#svC").onclick = closeSheet;
+    $("#svY").onclick = () => {
+      const nm = $("#svNm").value.trim();
+      if (!nm) return toast("Nama wajib diisi", true);
+      closeSheet();
+      saveTime(n, nm);
+    };
+  };
+  $("#bPesan").onclick = () => {
+    openModal(`<h2>\u{1F4AC} PESAN KE PS ${p2(n)}</h2><div class="acts" style="grid-template-columns:1fr 1fr;margin-top:10px">${MSG_TEMPLATES.map((t, i) => `<button class="btn" data-t="${i}">${t[0]}</button>`).join("")}</div><div class="lbl">Atau tulis sendiri</div><input id="pesanTxt" maxlength="120" placeholder="Pesan\u2026"><button class="btn p" id="pesanGo" style="width:100%;margin-top:8px">KIRIM</button>`);
+    sheet.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => {
+      closeSheet();
+      doPesan(n, MSG_TEMPLATES[+b.dataset.t][1]);
+    });
+    $("#pesanGo").onclick = () => {
+      const v = $("#pesanTxt").value.trim();
+      if (!v) return;
+      closeSheet();
+      doPesan(n, v);
+    };
+  };
+  $("#bAdzan").onclick = async () => {
+    if (await ask("ADZAN", `Bunyikan adzan (negur) di PS ${p2(n)}?`)) doAdzan(n);
+  };
+  $("#bRst").onclick = async () => {
+    if (await ask("RESTART", `Restart PS ${p2(n)}?
+Timer billing TIDAK direset.`)) doRestart(n);
+  };
+  $("#bOff").onclick = async () => {
+    if (await ask("OFF", `Matikan PS ${p2(n)}? Timer ikut direset.`)) {
+      doOff(n);
+    }
+  };
+  $("#bReset").onclick = async () => {
+    if (await ask("RESET", `Reset timer PS ${p2(n)}?`)) doReset(n);
+  };
+  updateSheetInfo();
+}
+function updateSheetInfo() {
+  const n = sheetN, el = $("#shInfo");
+  if (!el) return;
+  const u = U(n), now = Date.now();
+  let t = "Standby";
+  if (u.running && u.loss_mode) t = "LOSS " + hms(lossSecs(u, now));
+  else if (u.running) t = "Sisa " + hms(remOf(u, now));
+  el.textContent = `${t} \u2022 total ${rp(u.total_pendapatan)} (${u.transactions || 0} trx)`;
+  const b = $("#bDar");
+  if (b) {
+    const w = Math.ceil((((S.bill.dar_ms || {})[n] || 0) + DAR_JEDA_MS - now) / 1e3);
+    b.disabled = w > 0;
+    b.textContent = w > 0 ? `\u26A1 ${Math.floor(w / 60)}:${p2(w % 60)}` : "\u26A1 5 MENIT";
+  }
+}
+$("#grid").addEventListener("click", (e) => {
+  const b = e.target.closest(".ps");
+  if (b) openSheet(+b.dataset.n);
+});
+$("#acBtn").onclick = async () => {
+  const on = S.bill.anti_curang !== false;
+  if (await ask("ANTI CURANG", on ? "Matikan Anti Curang?" : "Aktifkan Anti Curang?")) setAC(!on);
+};
+function chooseUnit(title, group, sub, cb) {
+  let h = `<button class="x" id="cuX">\u2715</button><h2>${esc(title)}</h2><div class="sub" style="color:var(--ink2);font-size:13px;margin-bottom:10px">${esc(sub)}</div><div class="grid" style="grid-template-columns:repeat(2,1fr)">`;
+  for (let n = 1; n <= PS_COUNT; n++) {
+    const u = U(n), ok = grpOf(n) === group;
+    let st = u.running ? u.loss_mode ? "LOSS" : "Sisa " + durTxt(remOf(u)) : "Kosong";
+    h += `<button class="ps ps-card ${grpOf(n)} ${u.running ? "run" : ""}" data-ps="${n}" ${ok ? `data-n="${n}"` : "disabled"} style="${ok ? "" : "opacity:.25"};min-height:70px"><span class="no">PS ${p2(n)}</span><span class="st">${st}</span></button>`;
+  }
+  openModal(h + "</div>");
+  $("#cuX").onclick = closeSheet;
+  sheet.querySelectorAll("[data-n]").forEach((b) => b.onclick = async () => {
+    const n = +b.dataset.n;
+    if (await ask("Konfirmasi", `Lanjutkan ke PS ${p2(n)}?`)) cb(n);
+  });
+}
+function bkPrice(r) {
+  return +r.harga || calcTime(r.group, +r.nominal || 0)[1];
+}
+async function renderWkt() {
+  $("#tabSt").classList.toggle("on", S.wtab === "st");
+  $("#tabBk").classList.toggle("on", S.wtab === "bk");
+  const body = $("#wktBody"), isSt = S.wtab === "st", list = isSt ? S.sav.filter((r) => {
+    try {
+      return /* @__PURE__ */ new Date() <= expirySt(r.saved_at);
+    } catch (e) {
+      return false;
+    }
+  }) : S.bok;
+  let h = isSt ? "" : `<button class="btn pk" id="bkAdd" style="width:100%;margin-bottom:10px">\uFF0B TAMBAH BOOKING</button>`;
+  h += `<div class="card"><h3>${isSt ? "SAVE TIME AKTIF" : "BOOKING AKTIF"} (${list.length})</h3>`;
+  h += list.length ? list.map((r, i) => `<div class="rec"><div><div class="nm">${esc(r.nama)} <span class="badge ${esc(r.group)}">${esc(r.group)}</span></div>
+    <div class="sub">${isSt ? `${r.jam} jam \u2022 ${esc(r.tgl_str)} ${esc(r.jam_str)}<br>Berlaku s/d ${esc(r.berlaku_sd || "")}` : `${rp(bkPrice(r))} = ${durTxt(+r.secs)} \u2022 ${esc(r.tgl_str)} ${esc(r.jam_str)}`}</div></div>
+    <div style="display:flex;flex-direction:column;gap:5px"><button class="btn ok sm" data-l="${i}">\u25B6 LANJUT</button><button class="btn bad sm" data-d="${i}">\u{1F5D1}</button></div></div>`).join("") : `<div class="empty">Belum ada.</div>`;
+  h += `</div><button class="btn" id="histBtn" style="width:100%">\u{1F558} Lihat riwayat (100 terakhir)</button><div id="histBox"></div>`;
+  body.innerHTML = h;
+  const bk = $("#bkAdd");
+  if (bk) bk.onclick = openBkAdd;
+  body.querySelectorAll("[data-l]").forEach((b) => b.onclick = () => {
+    const r = list[+b.dataset.l];
+    chooseUnit("\u25B6 LANJUT \u2014 " + r.nama, r.group, isSt ? `${r.jam} jam \u2022 ${r.group}` : `${rp(bkPrice(r))} = ${durTxt(+r.secs)} \u2022 ${r.group}`, (dst) => lanjut(isSt ? "st" : "bk", r, dst));
+  });
+  body.querySelectorAll("[data-d]").forEach((b) => b.onclick = async () => {
+    const r = list[+b.dataset.d];
+    if (await ask("Hapus", `Hapus ${isSt ? "save time" : "booking"} ${r.nama}?`)) (isSt ? hapusSave : hapusBooking)(r);
+  });
+  $("#histBtn").onclick = async () => {
+    $("#histBox").innerHTML = `<div class="empty">Memuat\u2026</div>`;
+    try {
+      const rows = await loadHist(isSt ? "st" : "bk", true);
+      $("#histBox").innerHTML = `<div class="card" style="margin-top:10px"><h3>RIWAYAT</h3>` + (rows.length ? rows.map((r) => `<div class="rec"><div><div class="nm">${esc(r.nama)} <span class="badge ${esc(r.group)}">${esc(r.group)}</span></div><div class="sub">${isSt ? r.jam + " jam" : rp(bkPrice(r)) + " \u2022 " + durTxt(+r.secs)} \u2022 ${esc((r.done_at || r.lanjut_at || "").slice(0, 16).replace("T", " "))}</div></div><span class="sub">${r.status === "dilanjutkan" ? "\u25B6 PS " + p2(r.lanjut_ke_ps) : esc(r.status || "")}</span></div>`).join("") : `<div class="empty">Kosong.</div>`) + `</div>`;
+    } catch (e) {
+      $("#histBox").innerHTML = `<div class="empty">Gagal memuat riwayat.</div>`;
+    }
+  };
+}
+function openBkAdd() {
+  openModal(`<button class="x" id="bkX">\u2715</button><h2>\u{1F4C5} BOOKING BARU</h2><div class="lbl">Nama</div><input id="bkNm" placeholder="Nama pelanggan">
+  <div class="lbl">Tipe</div><div class="two"><button class="tab on" id="gR">REGULAR</button><button class="tab" id="gV">VIP</button></div>
+  <div class="lbl">Nominal (Rp)</div><input id="bkNom" type="number" inputmode="numeric" placeholder="contoh 3500"><div id="bkPv" class="sub" style="margin:8px 0;color:var(--warn)"></div>
+  <button class="btn pk" id="bkGo" style="width:100%">SIMPAN BOOKING</button>`);
+  let g = "REGULAR";
+  const pv = () => {
+    const v = +$("#bkNom").value || 0, [s, u] = calcTime(g, v);
+    $("#bkPv").textContent = v ? s ? `${rp(u)} = ${durTxt(s)} (${g})` + (u < v ? ` \u2022 sisa ${rp(v - u)} tidak terpakai` : "") : "Nominal terlalu kecil" : "";
+  };
+  $("#bkX").onclick = closeSheet;
+  $("#gR").onclick = () => {
+    g = "REGULAR";
+    $("#gR").classList.add("on");
+    $("#gV").classList.remove("on");
+    pv();
+  };
+  $("#gV").onclick = () => {
+    g = "VIP";
+    $("#gV").classList.add("on");
+    $("#gR").classList.remove("on");
+    pv();
+  };
+  $("#bkNom").oninput = pv;
+  $("#bkGo").onclick = () => {
+    const nm = $("#bkNm").value.trim(), v = +$("#bkNom").value;
+    if (!nm) return toast("Nama wajib diisi", true);
+    if (!v) return toast("Isi nominal", true);
+    closeSheet();
+    addBooking(nm, g, v);
+  };
+}
+$("#tabSt").onclick = () => {
+  S.wtab = "st";
+  renderWkt();
+};
+$("#tabBk").onclick = () => {
+  S.wtab = "bk";
+  renderWkt();
+};
+function wSummary(items) {
+  const belanja = items.reduce((a, i) => a + (+i.belanja || 0), 0), omzet = items.reduce((a, i) => a + (+i.omzet || 0), 0), hpp = items.reduce((a, i) => a + (+i.hpp || 0), 0);
+  return { belanja, omzet, hpp, laba: omzet - hpp, nilai: items.reduce((a, i) => a + (+i.stok || 0) * (+i.modal || 0), 0), sisa: Math.max(0, belanja - omzet), pct: belanja > 0 ? Math.min(1, omzet / belanja) : 0 };
+}
+function renderWar() {
+  const items = catItems() || (S.cat ? WARUNG_DEFAULT : null), el = $("#p-war");
+  if (!items) {
+    el.innerHTML = `<div class="empty">Memuat katalog\u2026</div>`;
+    return;
+  }
+  const m = wSummary(items), tot = S.cart.reduce((a, l) => a + l.qty * l.harga, 0);
+  el.innerHTML = `<div class="strip"><div style="display:flex;justify-content:space-between"><b>\u{1F4B0} BALIK MODAL</b><span>${Math.round(m.pct * 100)}%</span></div><div class="bar"><i style="width:${m.pct * 100}%"></i></div>
+    <div class="kv"><span>Total belanja (modal)</span><b>${rp(m.belanja)}</b></div><div class="kv"><span>Omzet terjual</span><b>${rp(m.omzet)}</b></div>
+    <div class="kv"><span>Sisa balik modal</span><b style="color:${m.sisa ? "var(--warn)" : "var(--ok)"}">${m.sisa ? rp(m.sisa) : "LUNAS \u2705"}</b></div><div class="kv"><span>Laba kotor</span><b>${rp(m.laba)}</b></div><div class="kv"><span>Nilai stok</span><b>${rp(m.nilai)}</b></div></div>
+  <div class="items">${items.map((it, i) => {
+    var _a;
+    return `<button class="it ${it.kategori === "Minuman" ? "mn" : "mk"} ${(+it.stok || 0) <= 0 ? "out" : ""}" data-i="${i}"><b>${esc(it.nama)}</b><span>${rp(it.harga)} \u2022 stok ${+it.stok || 0}${((_a = it.variant) == null ? void 0 : _a.length) ? " \u2022 \u25BE" + it.variant.length : ""}</span></button>`;
+  }).join("")}</div>
+  <div class="card" style="margin-top:12px"><h3>\u{1F6D2} KERANJANG</h3>${S.cart.length ? S.cart.map((l, i) => `<div class="rec"><div><div class="nm">${esc(l.nama)}${l.variant ? " \u2022 " + esc(l.variant) : ""}</div><div class="sub">${rp(l.harga)} \xD7 ${l.qty}</div></div><div style="display:flex;gap:6px;align-items:center"><button class="btn sm" data-q="${i}:-1">\u2212</button><b>${l.qty}</b><button class="btn sm" data-q="${i}:1">\uFF0B</button></div></div>`).join("") + `<div class="kv" style="margin-top:6px"><span>TOTAL</span><b style="font-size:17px">${rp(tot)}</b></div><div class="lbl">Untuk PS nomor (opsional)</div><input id="cartPs" type="number" inputmode="numeric" placeholder="0 = tanpa PS" value="${S.target || ""}"><div class="two" style="margin-top:8px"><button class="btn" id="cartClr">Kosongkan</button><button class="btn ok" id="cartGo">\u2705 BAYAR</button></div>` : `<div class="empty">Kosong \u2014 tap menu di atas.</div>`}</div>
+  <div class="two"><button class="btn" id="wStok">\u{1F4E6} KELOLA STOK</button><button class="btn" id="wRestock">\u2795 RESTOCK</button></div>`;
+  el.querySelectorAll("[data-i]").forEach((b) => b.onclick = () => addCart(items[+b.dataset.i]));
+  el.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => {
+    const [i, d] = b.dataset.q.split(":").map(Number);
+    S.cart[i].qty += d;
+    if (S.cart[i].qty <= 0) S.cart.splice(i, 1);
+    renderWar();
+  });
+  const cc = $("#cartClr");
+  if (cc) {
+    cc.onclick = () => {
+      S.cart = [];
+      renderWar();
+    };
+    $("#cartGo").onclick = () => {
+      S.target = Math.max(0, Math.min(PS_COUNT, +$("#cartPs").value || 0));
+      checkout();
+    };
+  }
+  $("#wStok").onclick = () => openStok(items);
+  $("#wRestock").onclick = () => openRestock(items);
+}
+function addCart(it) {
+  var _a;
+  const put = (v) => {
+    const l = S.cart.find((x) => x.id === it.id && (x.variant || "") === (v || ""));
+    if (l) l.qty++;
+    else S.cart.push({ id: it.id, nama: it.nama, harga: +it.harga, variant: v || "", qty: 1 });
+    renderWar();
+  };
+  if ((_a = it.variant) == null ? void 0 : _a.length) {
+    openModal(`<h2>${esc(it.nama)} \u2014 pilih varian</h2><div class="acts" style="grid-template-columns:1fr 1fr;margin-top:10px">${it.variant.map((v, i) => `<button class="btn" data-v="${i}">${esc(v)}</button>`).join("")}</div>`);
+    sheet.querySelectorAll("[data-v]").forEach((b) => b.onclick = () => {
+      closeSheet();
+      put(it.variant[+b.dataset.v]);
+    });
+  } else put("");
+}
+function openStok(items) {
+  openModal(`<button class="x" id="sX">\u2715</button><h2>\u{1F4E6} KELOLA STOK</h2><div class="sub" style="color:var(--ink2);font-size:12px;margin-bottom:6px">Ubah lalu tekan SIMPAN. Modal = harga beli per unit.</div>
+  <table><tr><th>Item</th><th>Harga</th><th>Stok</th><th>Modal</th></tr>${items.map((it, i) => `<tr><td>${esc(it.nama)}</td><td><input data-f="harga:${i}" type="number" value="${+it.harga || 0}" style="padding:5px;width:74px"></td><td><input data-f="stok:${i}" type="number" value="${+it.stok || 0}" style="padding:5px;width:58px"></td><td><input data-f="modal:${i}" type="number" value="${+it.modal || 0}" style="padding:5px;width:70px"></td></tr>`).join("")}</table>
+  <div class="lbl">Tambah item baru</div><div class="two"><input id="nNm" placeholder="Nama"><input id="nHg" type="number" placeholder="Harga"></div><select id="nKt" style="margin-top:8px"><option>Makanan</option><option>Minuman</option></select>
+  <button class="btn ok" id="sGo" style="width:100%;margin-top:12px">SIMPAN</button>`);
+  $("#sX").onclick = closeSheet;
+  $("#sGo").onclick = () => {
+    const edits = {};
+    sheet.querySelectorAll("[data-f]").forEach((inp) => {
+      const [f, i] = inp.dataset.f.split(":");
+      {
+        const k = items[+i].id;
+        if (!edits[k]) edits[k] = {};
+        edits[k][f] = Math.max(0, +inp.value || 0);
+      }
+    });
+    const nm = $("#nNm").value.trim(), hg = +$("#nHg").value || 0, kt = $("#nKt").value;
+    closeSheet();
+    act("Stok disimpan", () => catTx((list) => {
+      list.forEach((it) => {
+        const e = edits[it.id];
+        if (e) Object.assign(it, e);
+      });
+      if (nm) list.push({ id: "x" + Date.now().toString(36), nama: nm, harga: hg, kategori: kt, stok: 0, terjual: 0, variant: [] });
+    }));
+  };
+}
+function openRestock(items) {
+  openModal(`<button class="x" id="rX">\u2715</button><h2>\u2795 RESTOCK</h2><div class="lbl">Item</div><select id="rIt">${items.map((it, i) => `<option value="${i}">${esc(it.nama)} (stok ${+it.stok || 0})</option>`).join("")}</select>
+  <div class="two"><div><div class="lbl">Jumlah</div><input id="rQ" type="number" inputmode="numeric"></div><div><div class="lbl">Modal / unit (Rp)</div><input id="rM" type="number" inputmode="numeric"></div></div>
+  <div id="rT" class="sub" style="margin:8px 0;color:var(--warn)"></div><button class="btn ok" id="rGo" style="width:100%">TAMBAH STOK</button>`);
+  const fill = () => {
+    const it = items[+$("#rIt").value];
+    $("#rM").value = +it.modal || "";
+    upd();
+  }, upd = () => {
+    $("#rT").textContent = "Total belanja: " + rp((+$("#rQ").value || 0) * (+$("#rM").value || 0));
+  };
+  $("#rIt").onchange = fill;
+  $("#rQ").oninput = upd;
+  $("#rM").oninput = upd;
+  fill();
+  $("#rX").onclick = closeSheet;
+  $("#rGo").onclick = () => {
+    const id = items[+$("#rIt").value].id, q = +$("#rQ").value, m = +$("#rM").value || 0;
+    if (q <= 0) return toast("Isi jumlah", true);
+    closeSheet();
+    act("Restock tercatat", () => catTx((list) => {
+      const it = list.find((x) => x.id === id);
+      it.stok = (+it.stok || 0) + q;
+      it.modal = m;
+      it.belanja = (+it.belanja || 0) + q * m;
+    }));
+  };
+}
+async function renderRek() {
+  var _a, _b;
+  const ps = S.bill.ps || {}, rows = [];
+  for (let n = 1; n <= PS_COUNT; n++) rows.push([n, (ps[n] || {}).total_pendapatan || 0, (ps[n] || {}).transactions || 0]);
+  const tot = rows.reduce((a, r) => a + r[1], 0), max = Math.max(1, ...rows.map((r) => r[1])), m = wSummary(catItems() || []);
+  $("#p-rek").innerHTML = `<div class="card"><h3>SETORAN BERJALAN (sejak setor terakhir di PC)</h3><div class="kv"><span>Billing</span><b>${rp((_a = S.bill.total_pendapatan) != null ? _a : tot)}</b></div><div class="kv"><span>Transaksi</span><b>${(_b = S.bill.total_transaksi) != null ? _b : 0}</b></div><div class="kv"><span>Omzet warung (total)</span><b>${rp(m.omzet)}</b></div></div>
+  <div class="card"><h3>PER PS</h3>${rows.map((r) => `<div class="kv"><span>PS ${p2(r[0])} <span class="badge ${grpOf(r[0])}">${grpOf(r[0])}</span> \u2022 ${r[2]} trx</span><b>${rp(r[1])}</b></div><div class="bar" style="margin:2px 0 6px"><i style="width:${r[1] / max * 100}%"></i></div>`).join("")}</div>
+  <button class="btn" id="dayBtn" style="width:100%">\u{1F4C5} Riwayat harian (7 hari)</button><div id="dayBox"></div>
+  <button class="btn bad" id="offAll" style="width:100%;margin-top:10px">\u23FB MATIKAN SEMUA PS</button>`;
+  $("#dayBtn").onclick = async () => {
+    $("#dayBox").innerHTML = `<div class="empty">Memuat\u2026</div>`;
+    try {
+      const s = await getDocs(query(collection(db, "billing_history"), orderBy("saved_at", "desc"), limit(7)));
+      $("#dayBox").innerHTML = `<div class="card" style="margin-top:10px"><h3>BACKUP HARIAN</h3>` + s.docs.map((d) => {
+        const v = d.data();
+        return `<div class="kv"><span>${esc(d.id)} \u2022 ${v.total_transaksi || 0} trx</span><b>${rp(v.total_pendapatan)}</b></div>`;
+      }).join("") + `</div>`;
+    } catch (e) {
+      $("#dayBox").innerHTML = `<div class="empty">Gagal memuat.</div>`;
+    }
+  };
+  $("#offAll").onclick = async () => {
+    if (await ask("MATIKAN SEMUA", "Matikan SEMUA PS dan reset semua timer?")) doOffAll();
+  };
+}
+function showTab(t) {
+  S.tab = t;
+  document.querySelectorAll(".page").forEach((p) => p.classList.toggle("on", p.id === "p-" + t));
+  document.querySelectorAll(".nav button").forEach((b) => b.classList.toggle("on", b.dataset.p === t));
+  ({ mon: renderGrid, wkt: renderWkt, war: renderWar, rek: renderRek })[t]();
+}
+document.querySelectorAll(".nav button").forEach((b) => b.onclick = () => showTab(b.dataset.p));
+setInterval(() => {
+  if (document.hidden) return;
+  if (S.tab === "mon") renderGrid();
+  else if (sheetN) updateSheetInfo();
+}, 1e3);
+setInterval(renderSholat, 3e4);
+renderTop();
+renderGrid();
+subscribe();
+loadSholat().then(renderSholat);
+window.__bh = { S, openSheet, showTab };
+</script>
+</body>
+</html>
